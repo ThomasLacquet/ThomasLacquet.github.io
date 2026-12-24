@@ -4,6 +4,7 @@ import os from 'node:os';
 import QRCode from 'qrcode';
 import { pendingChanges, run } from './git';
 import { getContent } from '../lib/content';
+import './panel.css';
 
 export const prerender = false;
 const { settings } = getContent('en');
@@ -35,35 +36,6 @@ const nlSections = order.map((k, i) => [k, `${i + 1}. ${names[k] ?? k}`]);
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Bedieningspaneel · {settings.name}</title>
-<style>
-  :root { --bg:#F4F3EF; --ink:#16202B; --muted:#4A5562; --line:#D9D6CE; --accent:#1F5F99; --sand:#E9E6DE; --ok:#2E7D4F; --bad:#A8442A; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 'IBM Plex Sans', system-ui, sans-serif; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; display: grid; gap: 20px; }
-  h1 { font: 800 clamp(1.8rem, 1.2rem + 2vw, 2.6rem)/1.1 'Archivo', system-ui, sans-serif; margin: 0; }
-  h2 { font: 700 1.1rem/1.3 'Archivo', system-ui, sans-serif; margin: 0 0 10px; }
-  .eyebrow { font: 500 .8rem/1 'IBM Plex Mono', monospace; color: var(--accent); letter-spacing: .06em; text-transform: uppercase; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 12px; align-content: start; }
-  .card.hi { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-  .card.hi p { color: #C9D1DA; }
-  p { margin: 0; color: var(--muted); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 6px; font-weight: 600; text-decoration: none; border: 1.5px solid var(--ink); color: var(--ink); background: #fff; cursor: pointer; font-size: 1rem; }
-  .btn.primary { background: var(--ink); color: var(--bg); }
-  .card.hi .btn.primary { background: var(--bg); color: var(--ink); border-color: var(--bg); }
-  .btn[disabled] { opacity: .5; cursor: wait; }
-  .row { display: flex; flex-wrap: wrap; gap: 10px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chips a { font: 500 .85rem/1 'IBM Plex Mono', monospace; padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; background: var(--bg); }
-  .chips a:hover, .btn:hover { border-color: var(--accent); }
-  .status { font: 500 .9rem/1.4 'IBM Plex Mono', monospace; }
-  .status.ok { color: var(--ok); } .status.warn { color: #8A5A00; }
-  .qr svg { width: 150px; height: 150px; display: block; }
-  pre { margin: 0; white-space: pre-wrap; font: .8rem/1.45 'IBM Plex Mono', monospace; background: var(--sand); color: var(--ink); border-radius: 6px; padding: 12px; max-height: 260px; overflow: auto; }
-  pre:empty { display: none; }
-  ul.files { margin: 0; padding-left: 18px; font: .8rem/1.5 'IBM Plex Mono', monospace; color: #C9D1DA; max-height: 120px; overflow: auto; }
-  code { font-family: 'IBM Plex Mono', monospace; }
-</style>
 </head>
 <body>
 <main class="wrap">
@@ -104,6 +76,12 @@ const nlSections = order.map((k, i) => [k, `${i + 1}. ${names[k] ?? k}`]);
         <p style="margin-bottom:8px">Nederlandse teksten:</p>
         <div class="chips">{nlSections.map(([k, l]) => <a href={`/keystatic/singleton/${k}_nl`} target="_blank">{l} · NL</a>)}</div>
       </div>
+    </section>
+
+    <section class="card" aria-labelledby="feat">
+      <h2 id="feat">Functies & nieuwe secties</h2>
+      <p>Zet onderdelen aan of uit, voeg kant-en-klare secties toe (aanbevelingen, cases, cijfers…) of noteer ideeën voor Claude.</p>
+      <a class="btn primary" href="/start/features">Open de catalogus</a>
     </section>
 
     <section class="card" aria-labelledby="view">

@@ -76,7 +76,15 @@ const jsonLd = {
 // so reloading (or saving in the editor) never jumps down the page.
 (function () {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  if (location.hash) { history.replaceState(null, '', location.pathname + location.search); window.scrollTo(0, 0); }
+  // A link straight to a section (e.g. the editor's Preview button) opens at that section, then the address is cleaned up
+  // so a later reload starts at the top again.
+  if (location.hash) {
+    var hash = location.hash.slice(1);
+    var target = document.getElementById(hash);
+    history.replaceState(null, '', location.pathname + location.search);
+    if (target && hash !== 'top') window.addEventListener('load', function () { target.scrollIntoView({ block: 'start' }); });
+    else window.scrollTo(0, 0);
+  }
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]');

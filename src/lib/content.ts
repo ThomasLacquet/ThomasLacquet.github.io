@@ -24,7 +24,7 @@ const nlRaw: Record<string, any> = Object.fromEntries(
 );
 
 // Keys that are never translated: they always come from the English file.
-const SHARED = new Set(['photo', 'logo', 'logoHeight', 'height', 'image', 'layout', 'color', 'level', 'cv', 'email', 'linkedin', 'accent', 'sections', 'theme', 'discriminant', 'style', 'photoPosition']);
+const SHARED = new Set(['photo', 'logo', 'logoHeight', 'height', 'image', 'layout', 'color', 'level', 'cv', 'email', 'linkedin', 'accent', 'sections', 'theme', 'discriminant', 'style', 'photoPosition', 'url']);
 
 // English decides the structure (how many jobs, talks, ...). Dutch fills in the text where it exists.
 function merge(base: any, tr: any): any {
@@ -32,7 +32,9 @@ function merge(base: any, tr: any): any {
   if (Array.isArray(base)) return base.map((b, i) => (Array.isArray(tr) ? merge(b, tr[i]) : b));
   if (base && typeof base === 'object') {
     const out: any = {};
-    for (const k of Object.keys(base)) out[k] = SHARED.has(k) ? base[k] : merge(base[k], tr?.[k]);
+    // "sections" is shared only as the page order (a list of ids); own sections (extras) do get translated.
+    const shared = (k: string) => SHARED.has(k) && !(k === 'sections' && Array.isArray(base[k]) && base[k].some((x: any) => typeof x === 'object'));
+    for (const k of Object.keys(base)) out[k] = shared(k) ? base[k] : merge(base[k], tr?.[k]);
     return out;
   }
   if (typeof base === 'string') return typeof tr === 'string' && tr.trim() !== '' ? tr : base;

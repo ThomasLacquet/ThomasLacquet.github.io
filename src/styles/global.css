@@ -423,3 +423,16 @@ html[data-titles="big"] .hero h1 { font-size: clamp(2.5rem, 1.5rem + 4.4vw, 4.75
   .hero-inline .hb-chart.on { opacity: .75; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-inline .hb-chart { transition: none; } }
+
+/* Own sections: extra block types (numbers, timeline, buttons, logos) */
+.blk-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 24px; margin: 0; }
+.blk-stats div { border-top: 2px solid var(--accent); padding-top: 12px; }
+.blk-stats dt { font: 800 clamp(2rem, 4vw, 2.75rem)/1 var(--display); letter-spacing: -.01em; line-height: 1; color: var(--ink); }
+.blk-stats dd { margin: 6px 0 0; color: var(--muted); }
+.blk-timeline { list-style: none; margin: 0; padding: 0 0 0 20px; border-left: 2px solid var(--line); display: grid; gap: 22px; }
+.blk-timeline li { position: relative; }
+.blk-timeline li::before { content: ""; position: absolute; left: -27px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.blk-timeline .h3 { margin: 2px 0 4px; }
+.blk-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.blk-logos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 28px 40px; }
+.blk-logos img { height: 36px; width: auto; max-width: 160px; object-fit: contain; }

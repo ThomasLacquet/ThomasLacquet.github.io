@@ -8,13 +8,17 @@ const text = (label: string, description?: string) => fields.text({ label, descr
 const longText = (label: string, description?: string) => fields.text({ label, description, multiline: true });
 const list = (label: string, itemLabel = 'Item') =>
   fields.array(fields.text({ label: itemLabel }), { label, itemLabel: (p) => p.value || itemLabel });
-const image = (label: string, directory = 'public/img', publicPath = '/img/') =>
-  fields.image({ label, directory, publicPath, description: 'JPG, PNG or WebP. Keep it under ~300 KB.' });
+// Any JPG, PNG or WebP is fine: oversized photos are shrunk automatically when the site starts or is published.
+const image = (label: string, directory = 'public/img', publicPath = '/img/', tip = 'Any JPG, PNG or WebP. Big photos are made smaller automatically.') =>
+  fields.image({ label, directory, publicPath, description: tip });
+// A group whose short fields sit side by side: spans = 12-column widths per field (missing = full width).
+const group = (label: string, f: Record<string, any>, spans: Record<string, number> = {}, description?: string) =>
+  fields.object(f, { label, description, layout: Object.keys(f).map((k) => spans[k] ?? 12) });
 
 // Each section gets its own image folder, so files from different sections never overwrite each other.
 const logo = (section: string) => ({
-  logo: fields.image({ label: 'Logo (transparent PNG/WebP)', directory: `public/logos/${section}`, publicPath: `/logos/${section}/` }),
-  logoHeight: fields.integer({ label: 'Logo height (px)', defaultValue: 32, description: 'Tune so logos look equally heavy. 24–44 works well.' }),
+  logo: fields.image({ label: 'Logo', directory: `public/logos/${section}`, publicPath: `/logos/${section}/`, description: 'Best: PNG or WebP with a transparent background, about 400 px wide.' }),
+  logoHeight: fields.integer({ label: 'Logo height (px)', defaultValue: 32, description: '24–44. Make logos look equally heavy.' }),
 });
 
 
@@ -30,7 +34,8 @@ const photoLayout = (defaultPosition: string, defaultAlign: string) => ({
 });
 // On/off switch for one part of a section (default: shown).
 const show = (label: string, description?: string) => fields.checkbox({ label, description, defaultValue: true });
-const layout = (extra: Record<string, any> = {}) => fields.object({ spacing: spacing(), ...extra }, { label: 'Layout' });
+const layout = (extra: Record<string, any> = {}) =>
+  fields.object({ spacing: spacing(), ...extra }, { label: 'Layout & on/off', description: 'How this section looks and which parts are shown. Changes nothing in your text.' });
 
 const sectionOptions = [
   { label: 'Logos', value: 'logos' },
@@ -60,11 +65,14 @@ onPage.push('contact');
 const notOnPage = ['logos', 'work', 'experience', 'speaking', 'education', 'skills', 'about', 'extras'].filter((k) => !onPage.includes(k));
 
 // Numbered labels in page order, plus the Dutch copies.
+// "Preview" button per section: opens the local site at that section.
+const anchor: Record<string, string> = { settings: '', hero: '#top', logos: '', experience: '#experience', work: '#work', speaking: '#speaking', education: '#education', skills: '#skills', about: '#about', contact: '#contact', extras: '#extra1' };
 function arrange(s: Record<string, any>) {
+  Object.keys(s).forEach((k) => { s[k] = singleton({ ...s[k], previewUrl: `/${anchor[k] ?? ''}` }); });
   onPage.forEach((k, i) => { if (s[k]) s[k] = singleton({ ...s[k], label: `${i + 1}. ${s[k].label}` }); });
   notOnPage.forEach((k) => { if (s[k]) s[k] = singleton({ ...s[k], label: `${s[k].label} (hidden)` }); });
   const nl = Object.fromEntries(
-    Object.entries(s).map(([k, v]) => [`${k}_nl`, singleton({ ...v, label: `${v.label.replace(' (hidden)', '')} · NL`, path: `content/nl/${k}` })])
+    Object.entries(s).map(([k, v]) => [`${k}_nl`, singleton({ ...v, label: `${v.label.replace(' (hidden)', '')} · NL`, path: `content/nl/${k}`, previewUrl: `/nl/${anchor[k] ?? ''}` })])
   );
   return { ...s, ...nl };
 }
@@ -89,7 +97,7 @@ export default config({
         name: text('Your name'),
         role: text('Job title'),
         employer: text('Employer'),
-        location: text('Location'),
+        location: text('Location', 'City only, e.g. "Leuven, Belgium". Never your street address.'),
         email: text('Email'),
         linkedin: text('LinkedIn URL'),
         cv: text('CV download', 'Your CV is made automatically from the text on this site (max. 2 A4, English) every time you publish. Keep "/Thomas-Lacquet-CV.pdf" to show the Download CV buttons; empty this field to hide them. Preview: localhost:4321/cv/'),
@@ -122,13 +130,12 @@ export default config({
       path: 'content/hero',
       format: { data: 'json' },
       schema: {
-        photo: image('Profile photo', 'public/img/hero', '/img/hero/'),
         roleLine: text('Line under your name'),
         lead: longText('Intro sentence'),
         claim: text('Big sentence (start)', 'The rotating words follow this text, e.g. "I help clients decide with"'),
         claimWords: list('Rotating words', 'Word'),
         metaLine: list('Grey line under the sentence', 'Item'),
-        tools: list('Tools (pills next to the buttons)', 'Tool'),
+        photo: image('Profile photo', 'public/img/hero', '/img/hero/', 'A portrait with the background removed (PNG) looks best. Shown as a circle.'),
         segments: fields.array(
           fields.object({
             name: text('Segment name', 'Short, e.g. "Research". Shown as a small label above the cluster.'),
@@ -180,38 +187,27 @@ export default config({
       format: { data: 'json' },
       schema: {
         ...header,
-        layout: layout({
-          showLogos: show('Show company logos'),
-          showSteps: show('Show the 6 project steps (Haystack)'),
-          showDataScience: show('Show the data science card (Haystack)'),
-          showSectors: show('Show sectors and study-type tags (Haystack)'),
-          showTimeline: show('Show the timeline line on the left'),
-        }),
-        haystack: fields.object(
-          {
+        haystack: group('Current job', {
             period: text('Period'),
             title: text('Job title'),
             company: text('Company'),
             ...logo('experience'),
-            researchTitle: text('Title of your research role', 'e.g. "Quantitative researcher"'),
-            intro: longText('Intro (research role)'),
+            researchTitle: text('Card 1 · title', 'Your research role, e.g. "Quantitative researcher"'),
+            intro: longText('Card 1 · text'),
             steps: fields.array(
-              fields.object({ name: text('Step'), what: text('Short explanation') }),
-              { label: 'Project steps', itemLabel: (p) => p.fields.name.value || 'Step' }
+              group('Step', { name: text('Step'), what: text('Short explanation') }, { name: 5, what: 7 }),
+              { label: 'Card 1 · project steps', itemLabel: (p) => p.fields.name.value || 'Step' }
             ),
-            note: longText('Note under the steps (sectors)'),
-            studyTypes: list('Study types (tags under the steps)', 'Study type'),
-            panelLabel: text('Innovation role: title', 'e.g. "Data science & innovation team"'),
-            panelTitle: text('Innovation role: subtitle (not shown at the moment)'),
-            panelText: longText('Panel: text'),
-            panelTags: list('Innovation role: tools you use', 'Write "Tool → what it gives", e.g. "AI tools → faster workflows"'),
-            radarLabel: text('Innovation role: line above the trends', 'e.g. "Keeping up with the latest innovations, like:"'),
-            radar: list('Innovation role: trends you follow', 'Trend'),
-          },
-          { label: 'Current job (Haystack)' }
-        ),
+            panelLabel: text('Card 2 · title', 'e.g. "Data science & innovation team"'),
+            panelText: longText('Card 2 · text'),
+            panelTags: list('Card 2 · tools you use', 'Write "Tool → what it gives", e.g. "AI tools → faster workflows"'),
+            radarLabel: text('Card 2 · line above the trends', 'e.g. "Keeping up with the latest innovations, like:"'),
+            radar: list('Card 2 · trends you follow', 'Trend'),
+            note: longText('Under the cards · sectors'),
+            studyTypes: list('Under the cards · study types (tags)', 'Study type'),
+          }, { period: 4, title: 4, company: 4, logo: 8, logoHeight: 4 }, 'Shown as two cards: your research role and your innovation role.'),
         jobs: fields.array(
-          fields.object({
+          group('Job', {
             period: text('Period'),
             title: text('Job title'),
             company: text('Company / context'),
@@ -221,9 +217,16 @@ export default config({
               fields.object({ title: text('Title'), ...logo('experience'), text: longText('Text') }),
               { label: 'Sub-items (optional)', itemLabel: (p) => p.fields.title.value || 'Item' }
             ),
-          }),
+          }, { period: 4, title: 4, company: 4, logo: 8, logoHeight: 4 }),
           { label: 'Earlier jobs', itemLabel: (p) => `${p.fields.title.value} — ${p.fields.period.value}` }
         ),
+        layout: layout({
+          showLogos: show('Show company logos'),
+          showSteps: show('Show the 6 project steps (Haystack)'),
+          showDataScience: show('Show the data science card (Haystack)'),
+          showSectors: show('Show sectors and study-type tags (Haystack)'),
+          showTimeline: show('Show the timeline line on the left'),
+        }),
       },
     }),
 
@@ -256,21 +259,21 @@ export default config({
       format: { data: 'json' },
       schema: {
         ...header,
-        layout: layout({ ...photoLayout('left', 'top'), showPhoto: show('Show main photo'), showCaption: show('Show photo caption'), showLogos: show('Show logos'), showBadges: show('Show badges (Yearly, 2024, ...)'), showTalkImages: show('Show images inside talks') }),
         intro: longText('Intro'),
-        photo: image('Main photo', 'public/img/speaking', '/img/speaking/'),
-        photoAlt: text('Photo description (for screen readers and Google)'),
-        photoCaption: text('Photo caption'),
         talks: fields.array(
-          fields.object({
+          group('Talk', {
             title: text('Title'),
+            badge: text('Badge', 'e.g. "Yearly" or a year'),
             text: longText('Text'),
-            badge: text('Badge (e.g. Yearly or a year)'),
             ...logo('speaking'),
-            image: image('Image (optional)', 'public/img/speaking', '/img/speaking/'),
-          }),
+            image: image('Image (optional)', 'public/img/speaking', '/img/speaking/', 'A slide or photo of this talk. Landscape works best.'),
+          }, { title: 8, badge: 4, logo: 8, logoHeight: 4 }),
           { label: 'Lectures & talks', itemLabel: (p) => p.fields.title.value || 'Talk' }
         ),
+        photo: image('Main photo', 'public/img/speaking', '/img/speaking/', 'A landscape photo of you teaching or presenting.'),
+        photoAlt: text('Photo description (for screen readers and Google)'),
+        photoCaption: text('Photo caption'),
+        layout: layout({ ...photoLayout('left', 'top'), showPhoto: show('Show main photo'), showCaption: show('Show photo caption'), showLogos: show('Show logos'), showBadges: show('Show badges (Yearly, 2024, ...)'), showTalkImages: show('Show images inside talks') }),
       },
     }),
 
@@ -280,18 +283,18 @@ export default config({
       format: { data: 'json' },
       schema: {
         ...header,
-        layout: layout({ showLogos: show('Show school logos'), showText: show('Show descriptions'), showBullets: show('Show bullet points') }),
         items: fields.array(
-          fields.object({
-            period: text('Period'),
+          group('Degree', {
             title: text('Degree'),
             school: text('School'),
+            period: text('Period'),
             ...logo('education'),
             text: longText('Description'),
             bullets: list('Bullet points', 'Point'),
-          }),
+          }, { title: 12, school: 6, period: 6, logo: 8, logoHeight: 4 }),
           { label: 'Education', itemLabel: (p) => p.fields.title.value || 'Degree' }
         ),
+        layout: layout({ showLogos: show('Show school logos'), showText: show('Show descriptions'), showBullets: show('Show bullet points') }),
       },
     }),
 
@@ -301,21 +304,21 @@ export default config({
       format: { data: 'json' },
       schema: {
         ...header,
-        layout: layout({ showTools: show('Show analysis & dashboarding'), showAi: show('Show AI & new methods'), showAlso: show('Show "Also good at"'), showLanguages: show('Show languages') }),
         tools: list('Analysis & dashboarding', 'Tool'),
         ai: list('AI & new methods', 'Item'),
         also: list('Also good at', 'Skill'),
         languages: fields.array(
-          fields.object({
+          group('Language', {
             name: text('Language'),
             level: fields.select({
               label: 'CEFR level',
               defaultValue: 'B2',
               options: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((l) => ({ label: l, value: l })),
             }),
-          }),
+          }, { name: 8, level: 4 }),
           { label: 'Languages', itemLabel: (p) => `${p.fields.name.value} (${p.fields.level.value})` }
         ),
+        layout: layout({ showTools: show('Show analysis & dashboarding'), showAi: show('Show AI & new methods'), showAlso: show('Show "Also good at"'), showLanguages: show('Show languages') }),
       },
     }),
 
@@ -323,14 +326,14 @@ export default config({
       label: 'Personal (about)',
       path: 'content/about',
       format: { data: 'json' },
-      schema: { ...header, layout: layout({ ...photoLayout('right', 'center'), showPhoto: show('Show photo') }), photo: image('Photo (optional)', 'public/img/about', '/img/about/'), photoAlt: text('Photo description (for screen readers and Google)'), paragraphs: fields.array(fields.text({ label: 'Paragraph', multiline: true }), { label: 'Paragraphs', itemLabel: (p) => p.value.slice(0, 60) || 'Paragraph' }) },
+      schema: { ...header, paragraphs: fields.array(fields.text({ label: 'Paragraph', multiline: true }), { label: 'Paragraphs', itemLabel: (p) => p.value.slice(0, 60) || 'Paragraph' }), photo: image('Photo (optional)', 'public/img/about', '/img/about/', 'A personal photo (sport, travel, hobby). Landscape or square.'), photoAlt: text('Photo description (for screen readers and Google)'), layout: layout({ ...photoLayout('right', 'center'), showPhoto: show('Show photo') }) },
     }),
 
     contact: singleton({
       label: 'Contact',
       path: 'content/contact',
       format: { data: 'json' },
-      schema: { ...header, layout: layout({ showEmail: show('Show email'), showLinkedIn: show('Show LinkedIn') }), text: longText('Text') },
+      schema: { ...header, text: longText('Text'), layout: layout({ showEmail: show('Show email'), showLinkedIn: show('Show LinkedIn') }) },
     }),
 
     // Up to 3 sections of your own, built from blocks. Place them via Settings → "Sections on the page" → "Own section 1/2/3".
@@ -345,7 +348,6 @@ export default config({
             eyebrow: text('Small label above the title'),
             title: text('Section title'),
             intro: longText('Intro (optional)'),
-            layout: layout({ band: opt('Background', [['none', 'Same as page'], ['band', 'Light band'], ['sand', 'Sand']], 'none') }),
             blocks: fields.blocks(
               {
                 text: { label: 'Text', schema: fields.object({ paragraphs: fields.array(fields.text({ label: 'Paragraph', multiline: true }), { label: 'Paragraphs', itemLabel: (p) => p.value.slice(0, 50) || 'Paragraph' }) }) },
@@ -376,13 +378,42 @@ export default config({
                 cards: {
                   label: 'Cards',
                   schema: fields.array(
-                    fields.object({ meta: text('Small label (optional)', 'e.g. a year or a sector'), title: text('Title'), text: longText('Text') }),
+                    group('Card', { meta: text('Small label (optional)', 'e.g. a year or a sector'), title: text('Title'), text: longText('Text') }, { meta: 4, title: 8 }),
                     { label: 'Cards', itemLabel: (p) => p.fields.title.value || 'Card' }
+                  ),
+                },
+                stats: {
+                  label: 'Numbers (key figures)',
+                  schema: fields.array(
+                    group('Number', { value: text('Number', 'e.g. "120+" or "5". Only real figures.'), label: text('What it counts', 'e.g. "studies delivered"') }, { value: 4, label: 8 }),
+                    { label: 'Numbers', itemLabel: (p) => `${p.fields.value.value} ${p.fields.label.value}`.trim() || 'Number' }
+                  ),
+                },
+                timeline: {
+                  label: 'Timeline',
+                  schema: fields.array(
+                    group('Moment', { period: text('When'), title: text('Title'), text: longText('Text (optional)') }, { period: 4, title: 8 }),
+                    { label: 'Moments', itemLabel: (p) => `${p.fields.period.value} · ${p.fields.title.value}` }
+                  ),
+                },
+                buttons: {
+                  label: 'Buttons / links',
+                  schema: fields.array(
+                    group('Button', { label: text('Button text'), url: text('Link', 'Full address, e.g. https://… or mailto:…'), style: opt('Style', [['primary', 'Dark'], ['secondary', 'Outline']], 'secondary') }, { label: 4, url: 5, style: 3 }),
+                    { label: 'Buttons', itemLabel: (p) => p.fields.label.value || 'Button' }
+                  ),
+                },
+                logoRow: {
+                  label: 'Logos',
+                  schema: fields.array(
+                    group('Logo', { name: text('Name'), logo: fields.image({ label: 'Logo', directory: 'public/logos/extras', publicPath: '/logos/extras/', description: 'PNG or WebP with a transparent background.' }), url: text('Link (optional)') }, { name: 4, logo: 4, url: 4 }),
+                    { label: 'Logos', itemLabel: (p) => p.fields.name.value || 'Logo' }
                   ),
                 },
               },
               { label: 'Blocks', description: 'Add blocks in the order you want them on the page.' }
             ),
+            layout: layout({ band: opt('Background', [['none', 'Same as page'], ['band', 'Light band'], ['sand', 'Sand']], 'none') }),
           }),
           { label: 'Own sections (max 3)', description: 'Section 1 = "Own section 1" in Settings → Sections on the page.', itemLabel: (p) => p.fields.title.value || 'Section' }
         ),

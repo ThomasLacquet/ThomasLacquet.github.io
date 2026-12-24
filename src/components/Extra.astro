@@ -62,6 +62,40 @@ const paras = (v: any) => (v?.paragraphs ?? []).filter((p: string) => p?.trim())
                   ))}
                 </div>
               );
+            case 'stats':
+              return (
+                <dl class="blk-stats">
+                  {(v ?? []).filter((n: any) => n.value).map((n: any) => (
+                    <div><dt>{n.value}</dt><dd>{n.label}</dd></div>
+                  ))}
+                </dl>
+              );
+            case 'timeline':
+              return (
+                <ol class="blk-timeline">
+                  {(v ?? []).map((m: any) => (
+                    <li><span class="meta">{m.period}</span><h3 class="h3">{m.title}</h3>{m.text && <p class="muted">{m.text}</p>}</li>
+                  ))}
+                </ol>
+              );
+            case 'buttons':
+              return (
+                <div class="blk-buttons">
+                  {(v ?? []).filter((b: any) => b.label && b.url).map((b: any) => {
+                    const ext = /^https?:/.test(b.url);
+                    return <a class:list={['btn', { 'btn-primary': b.style === 'primary' }]} href={b.url} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>{b.label}</a>;
+                  })}
+                </div>
+              );
+            case 'logoRow':
+              return (
+                <ul class="blk-logos">
+                  {(v ?? []).filter((l: any) => l.logo).map((l: any) => {
+                    const img = <img src={l.logo} alt={l.name || ''} height="36" width="140" loading="lazy">;
+                    return <li>{l.url ? <a href={l.url} target="_blank" rel="noopener">{img}</a> : img}</li>;
+                  })}
+                </ul>
+              );
             default:
               return null;
           }

@@ -7,6 +7,8 @@ export default function devDashboard() {
       'astro:config:setup': ({ injectRoute, command }) => {
         if (command !== 'dev') return;
         injectRoute({ pattern: '/start', entrypoint: new URL('./start.astro', import.meta.url), prerender: false });
+        injectRoute({ pattern: '/start/features', entrypoint: new URL('./features.astro', import.meta.url), prerender: false });
+        injectRoute({ pattern: '/start/features/api', entrypoint: new URL('./features-api.ts', import.meta.url), prerender: false });
         injectRoute({ pattern: '/start/publish', entrypoint: new URL('./publish.ts', import.meta.url), prerender: false });
       },
     },

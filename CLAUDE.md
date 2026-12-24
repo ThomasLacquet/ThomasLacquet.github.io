@@ -25,22 +25,28 @@ Personal CV website of Thomas Lacquet (research consultant, Haystack Consulting,
 ## Editor options (owner-facing)
 - Every section's `layout` has on/off switches (`show*`, default on; `isOn()` in `content.ts` treats missing as on). Settings has `theme` (accent from a fixed accessible palette, background warm/white/cool, text size, title size, sticky bar and language switch on/off) → data attributes on `<html>` in `Base.astro`, styled at the end of `global.css`.
 - Haystack block = two role cards (design A1): `researchTitle` + `intro` + `steps` (research role); `panelLabel` + `panelText` + `panelTags` ("Tool → benefit", tools he uses himself) + `radarLabel` + `radar` (trends he keeps up with but does not do himself: synthetic data, boosts, virtual audiences, predictive modelling). `panelTitle` is not shown.
-- Own sections: `content/extras.json` (`sections[]`, each with blocks: text, textPhoto, list, quotes, cards) rendered by `Extra.astro`; placed via `extra1..3` in `settings.sections`; menu name from `navLabel`.
+- Own sections: `content/extras.json` (`sections[]`, each with blocks: text, textPhoto, list, quotes, cards, stats, timeline, buttons, logoRow) rendered by `Extra.astro`; they are translated via `content/nl/extras.json` (`merge()` shares `sections` only when it is the page-order list of ids); placed via `extra1..3` in `settings.sections`; menu name from `navLabel`.
 - The editor menu is generated from `settings.sections` (numbered, page order; hidden sections grouped apart) in `keystatic.config.ts`.
 - Default spacing between sections is compact.
+- Editor forms: content fields first, the `layout` group ("Layout & on/off") last. Use the `group()` helper with 12-column spans to put short fields side by side. Every singleton has a `previewUrl` (`/#<section>`, `/nl/#<section>`); `Base.astro` scrolls to a hash on load and then strips it. Keystatic refuses a form when the JSON holds a key the schema lacks: remove a field from the schema AND from the JSON files (EN+NL).
 
 ## Images in the editor
+- `scripts/shrink-images.mjs` (sharp) runs before `npm run dev` and `npm run build` (`predev`/`prebuild`): photos in `public/img` > 1800 px and logos in `public/logos` > 600 px (or > 250 KB) are resized in place, same path and format. So the owner can upload any photo.
 - Every section has its own image folder (`public/img/<section>/…`, `public/logos/<section>/…`). Keystatic saves a file at `<folder>/<field path>.ext`, e.g. `/logos/speaking/talks/0/logo.webp`. Never point two sections at the same folder, or files overwrite each other.
 - When you set an image path by hand, put the file at exactly that path, or the editor drops the field on the next save.
 
 ## Workflow with the owner
-- **First thing in every session:** read the project doc `claude/pending-pc-sync.md`. It lists changes that are online but not yet in his folder, because his PC was off. Write those to his PC before anything else, then empty the list.
+- **First thing in every session:** read `ideas.md` in the repo root (the owner's wish list, written from the panel) and offer to build what is on it. Then read the project doc `claude/pending-pc-sync.md`. It lists changes that are online but not yet in his folder, because his PC was off. Write those to his PC before anything else, then empty the list.
 - For design changes, first show 2–3 options as artboards on his Claude Design canvas ("CV-website Thomas Lacquet"). Implement only the option he picks.
 - He edits `content/*.json` himself through the editor. Before overwriting any of those files on his computer, read his current version and merge it.
 - His local copy lives at `C:\Hackerman\thomas-lacquet-site\site`. He runs `start.bat` (Windows, needs Node ≥ 20.19).
 
 ## Local control panel
 - `src/dev/` holds a dev-only control panel at `http://localhost:4321/start` (injected by `src/dev/integration.mjs`, never built). It links to the editor and each section, shows the EN/NL preview, a QR code for the phone, the list of files not yet online, and a "Zet online" button that runs the same steps as `publiceer.bat` via `src/dev/publish.ts` (only accepted from localhost). `start.bat` opens it as soon as the dev server answers.
+
+## Feature catalogue (`/start/features`, dev only)
+- `src/dev/features.astro` + `features-api.ts` (POST, localhost only) + `features-lib.ts`. Switches for sections (`settings.sections`), site options (sticky bar, language switch, CV), hero background and every `show*` part; templates that append a pre-filled own section (EN + NL, `[PLACEHOLDER]` text) and add its `extraN` slot; a list of placeholders still in the content; and the ideas list saved to `ideas.md` (public repo: nothing private).
+- When you add a `show*` toggle or block type, add it to `PARTS`/`TEMPLATES` in `features-lib.ts` too.
 
 ## Publishing
 - Live at https://thomaslacquet.github.io (GitHub Pages, repo `ThomasLacquet/thomaslacquet.github.io`, public). Every push to `main` builds and deploys via `.github/workflows/deploy.yml`.

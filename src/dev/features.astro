@@ -1,0 +1,151 @@
+---
+// Feature catalogue (dev only): switch features on/off, add ready-made sections, keep an ideas list for Claude.
+import { readJson, readIdeas, SECTIONS, PARTS, TEMPLATES, placeholders } from './features-lib';
+import './panel.css';
+
+export const prerender = false;
+const s = readJson('content/settings.json');
+const hero = readJson('content/hero.json');
+const extras = readJson('content/extras.json');
+const on = (v: any) => v !== false;
+const sections: string[] = s.sections ?? [];
+const layoutOf = (k: string) => { try { return readJson(`content/${k}.json`).layout ?? {}; } catch { return {}; } };
+const own = (extras.sections ?? []).map((x: any, i: number) => [`extra${i + 1}`, x.title || `Eigen sectie ${i + 1}`]);
+const todo = placeholders();
+const ideas = readIdeas();
+const site: [string, string, string, boolean][] = [
+  ['showStickyContact', 'Zwevende contactbalk', 'Verschijnt onderaan tijdens het scrollen.', on(s.theme?.showStickyContact)],
+  ['showLanguageSwitch', 'Taalknop NL/EN', 'In het menu bovenaan.', on(s.theme?.showLanguageSwitch)],
+  ['cv', 'Cv downloaden', 'Knop die de automatisch gemaakte pdf (2 A4, Engels) aanbiedt.', !!s.cv],
+];
+const sw = (checked: boolean, data: Record<string, string>, label: string) => ({ checked, data, label });
+---
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Functies · bedieningspaneel</title>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <div>
+      <span class="eyebrow">Bedieningspaneel · functies</span>
+      <h1>Wat staat er op je site?</h1>
+    </div>
+    <div class="row">
+      <a class="btn" href="/start">← Terug</a>
+      <a class="btn" href="/" target="_blank">Bekijk site ↗</a>
+    </div>
+  </div>
+
+  <p class="note">Elke klik wordt meteen bewaard. Heb je de editor open in een ander tabblad? Druk daar eerst op <strong>F5</strong> voor je iets bewaart, anders zet de editor de oude stand terug.</p>
+
+  {todo.length > 0 && (
+    <section class="card" aria-labelledby="todo">
+      <h2 id="todo">Nog in te vullen voor je online zet</h2>
+      <p>Deze teksten tussen [haakjes] staan nog letterlijk op de site:</p>
+      <ul class="files" style="color:var(--muted)">{todo.map((t) => <li>{t}</li>)}</ul>
+    </section>
+  )}
+
+  <div class="grid">
+    <section class="card" aria-labelledby="secs">
+      <h2 id="secs">Secties op de pagina</h2>
+      <div class="opts">
+        {[...SECTIONS, ...own].map(([k, l]) => (
+          <div class="opt"><span>{l}</span>
+            <button class="switch" type="button" role="switch" aria-checked={String(sections.includes(k))} aria-label={l} data-action="section" data-key={k}></button>
+          </div>
+        ))}
+      </div>
+      <p>Volgorde wijzigen: editor → Instellingen → Sections on the page (slepen).</p>
+    </section>
+
+    <section class="card" aria-labelledby="siteopts">
+      <h2 id="siteopts">Hele site</h2>
+      <div class="opts">
+        {site.map(([k, l, d, v]) => (
+          <div class="opt"><span>{l}<small>{d}</small></span>
+            <button class="switch" type="button" role="switch" aria-checked={String(v)} aria-label={l} data-action="site" data-key={k}></button>
+          </div>
+        ))}
+        <div class="opt"><label for="bg">Achtergrond bovenaan<small style="display:block;color:var(--muted)">Grafiek die meewisselt, alleen clusters, of niets.</small></label>
+          <select id="bg" data-action="background">
+            {[['charts', 'Wisselende grafiek'], ['clusters', 'Alleen clusters'], ['none', 'Geen']].map(([v, l]) => <option value={v} selected={(hero.layout?.background ?? 'charts') === v}>{l}</option>)}
+          </select>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="parts">
+    <h2 id="parts">Onderdelen per sectie</h2>
+    <div>
+      {PARTS.map(([sec, name, parts]) => {
+        const L = layoutOf(sec);
+        return (
+          <details>
+            <summary>{name}</summary>
+            <div class="opts">
+              {parts.map(([k, l]) => (
+                <div class="opt"><span>{l}</span>
+                  <button class="switch" type="button" role="switch" aria-checked={String(on(L[k]))} aria-label={`${name}: ${l}`} data-action="part" data-section={sec} data-key={k}></button>
+                </div>
+              ))}
+            </div>
+          </details>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="tpls">
+    <h2 id="tpls">Nieuwe sectie toevoegen</h2>
+    <p>Komt onderaan de pagina, met voorbeeldtekst in [HOOFDLETTERS] die je in de editor invult (Engels en Nederlands). Max. 3 eigen secties; je hebt er nu {own.length}.</p>
+    <div class="grid">
+      {TEMPLATES.map((t) => (
+        <div class="tpl">
+          <h3>{t.name}</h3>
+          <p>{t.what}</p>
+          <div><button class="btn" type="button" data-action="template" data-id={t.id} disabled={own.length >= 3}>Toevoegen</button></div>
+        </div>
+      ))}
+    </div>
+    <p>Eigen sectie aanpassen of blokken toevoegen (tekst, foto, lijst, citaten, kaartjes, cijfers, tijdlijn, knoppen, logo's): <a href="/keystatic/singleton/extras" target="_blank">editor → Own sections</a>.</p>
+  </section>
+
+  <section class="card" aria-labelledby="ideas">
+    <h2 id="ideas">Ideeënlijst voor Claude</h2>
+    <p>Iets wat de editor nog niet kan? Schrijf het hier. Het gaat mee online als bestand <code>ideas.md</code> en Claude leest het bij de volgende sessie. Let op: je GitHub-repo is openbaar, dus zet hier niets privé.</p>
+    <label for="ideas-text" class="eyebrow">Ideeën (één per regel)</label>
+    <textarea id="ideas-text" placeholder="- Een sectie met mijn favoriete boeken&#10;- Donkere modus">{ideas}</textarea>
+    <div><button class="btn primary" type="button" id="save-ideas">Bewaar ideeën</button></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script is:inline>
+  var toast = document.getElementById('toast'), t;
+  function say(msg, bad) { toast.textContent = msg; toast.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(t); t = setTimeout(function () { toast.className = 'toast'; }, bad ? 6000 : 3500); }
+  function send(body, after) {
+    return fetch('/start/features/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { say(d.msg, !d.ok); if (d.ok && after) after(); return d.ok; })
+      .catch(function () { say('Geen verbinding met de lokale server. Draait start.bat nog?', true); return false; });
+  }
+  document.querySelectorAll('.switch').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var next = b.getAttribute('aria-checked') !== 'true';
+      send({ action: b.dataset.action, key: b.dataset.key, section: b.dataset.section, on: next }).then(function (ok) { if (ok) b.setAttribute('aria-checked', String(next)); });
+    });
+  });
+  var bg = document.getElementById('bg');
+  bg.addEventListener('change', function () { send({ action: 'background', value: bg.value }); });
+  document.querySelectorAll('[data-action="template"]').forEach(function (b) {
+    b.addEventListener('click', function () { b.disabled = true; send({ action: 'template', id: b.dataset.id }, function () { setTimeout(function () { location.reload(); }, 1800); }).then(function (ok) { if (!ok) b.disabled = false; }); });
+  });
+  document.getElementById('save-ideas').addEventListener('click', function () { send({ action: 'ideas', text: document.getElementById('ideas-text').value }); });
+</script>
+</body>
+</html>

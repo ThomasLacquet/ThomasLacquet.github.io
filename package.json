@@ -3,10 +3,13 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "predev": "node scripts/shrink-images.mjs",
     "dev": "astro dev",
+    "prebuild": "node scripts/shrink-images.mjs",
     "build": "astro build",
     "preview": "astro preview",
-    "cv": "node scripts/make-cv.mjs"
+    "cv": "node scripts/make-cv.mjs",
+    "images": "node scripts/shrink-images.mjs"
   },
   "dependencies": {
     "@astrojs/react": "~4.4.2",
