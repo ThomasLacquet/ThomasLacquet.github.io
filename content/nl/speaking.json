@@ -1,5 +1,5 @@
 {
-  "eyebrow": "Publiek spreken",
+  "eyebrow": "Lesgeven & publiek spreken",
   "title": "Voor de klas",
   "layout": {
     "spacing": "compact",
@@ -8,11 +8,16 @@
     "photoAlign": "top",
     "photoFocus": "center"
   },
-  "intro": "Elk jaar ga ik terug naar de klas om studenten te tonen hoe marktonderzoek werkt buiten het handboek.",
+  "intro": "Elk jaar ga ik terug naar de klas om studenten te tonen hoe marktonderzoek werkt buiten het handboek. In het najaar van 2026 gaf ik een volledig vak.",
   "photo": "/img/speaking/photo.webp",
   "photoAlt": "Thomas geeft een gastcollege in een universitaire aula, met een collega naast hem",
   "photoCaption": "Gastcollege aan de Universiteit Antwerpen, 2026",
   "talks": [
+    {
+      "title": "UCLL · Market Research: Set Up",
+      "text": "Eind 2026 nam ik als gastdocent het tweedejaarsvak Market Research: Set Up over, in de Engelstalige opleiding International Business Management. Ik gaf de lessen, verbeterde de opdrachten en begeleidde het proefexamen in Excel.",
+      "badge": "2026"
+    },
     {
       "title": "UCLL · terug waar ik studeerde",
       "text": "Elk jaar keer ik terug naar UCLL om marketingstudenten te tonen hoe het werk eruitziet na hun diploma. Ik geef les over specifieke methodes zoals segmentatieanalyse, en over de huidige stand en de toekomst van marktonderzoek.",

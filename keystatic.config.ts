@@ -41,7 +41,7 @@ const sectionOptions = [
   { label: 'Logos', value: 'logos' },
   { label: 'Experience', value: 'experience' },
   { label: 'Selected work (cases)', value: 'work' },
-  { label: 'Public speaking', value: 'speaking' },
+  { label: 'Teaching & speaking', value: 'speaking' },
   { label: 'Education', value: 'education' },
   { label: 'Skills', value: 'skills' },
   { label: 'Personal', value: 'about' },
@@ -255,7 +255,7 @@ export default config({
     }),
 
     speaking: singleton({
-      label: 'Public speaking',
+      label: 'Teaching & speaking',
       path: 'content/speaking',
       format: { data: 'json' },
       schema: {

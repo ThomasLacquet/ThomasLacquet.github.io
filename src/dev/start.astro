@@ -23,7 +23,7 @@ const pending = await pendingChanges();
 const last = (await run('git', ['log', '-1', '--format=%cd', '--date=format:%d/%m om %H:%M', 'origin/main'])).out;
 
 // Same order as the page and the editor menu.
-const names: Record<string, string> = { hero: 'Top', experience: 'Experience', skills: 'Skills', speaking: 'Public speaking', education: 'Education', about: 'Personal', contact: 'Contact', work: 'Work', logos: 'Logos', extras: 'Own sections' };
+const names: Record<string, string> = { hero: 'Top', experience: 'Experience', skills: 'Skills', speaking: 'Teaching & speaking', education: 'Education', about: 'Personal', contact: 'Contact', work: 'Work', logos: 'Logos', extras: 'Own sections' };
 const order = ['hero'];
 for (const id of (settings as any).sections ?? []) { const k = /^extra/.test(id) ? 'extras' : id; if (!order.includes(k)) order.push(k); }
 order.push('contact');

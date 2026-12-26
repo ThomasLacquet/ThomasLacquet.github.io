@@ -11,7 +11,7 @@ export const readIdeas = () => (existsSync(join(root, IDEAS)) ? readFileSync(joi
 
 // Sections that can be switched on or off (hero and contact are always there).
 export const SECTIONS: [string, string][] = [
-  ['experience', 'Werkervaring'], ['skills', 'Skills'], ['speaking', 'Publiek spreken'], ['education', 'Opleiding'],
+  ['experience', 'Werkervaring'], ['skills', 'Skills'], ['speaking', 'Lesgeven & spreken'], ['education', 'Opleiding'],
   ['about', 'Persoonlijk'], ['work', 'Cases (geselecteerd werk)'], ['logos', 'Logostrook'],
 ];
 
@@ -20,7 +20,7 @@ export const PARTS: [string, string, [string, string][]][] = [
   ['hero', 'Bovenaan', [['showPhoto', 'Profielfoto'], ['showClaim', 'Grote zin met wisselende woorden'], ['showMeta', 'Grijze regel onder de zin'], ['showLinkedIn', 'LinkedIn-knop']]],
   ['experience', 'Werkervaring', [['showSteps', 'De 6 projectstappen'], ['showDataScience', 'Kaart data science & innovatie'], ['showSectors', 'Sectoren en studietypes'], ['showLogos', "Bedrijfslogo's"], ['showTimeline', 'Tijdlijnlijn links']]],
   ['skills', 'Skills', [['showTools', 'Analyse & dashboarding'], ['showAi', 'AI & nieuwe methodes'], ['showAlso', 'Ook goed in'], ['showLanguages', 'Talen']]],
-  ['speaking', 'Publiek spreken', [['showPhoto', 'Hoofdfoto'], ['showCaption', 'Fotobijschrift'], ['showLogos', "Logo's"], ['showBadges', 'Labels (Jaarlijks, 2024…)'], ['showTalkImages', 'Afbeeldingen bij lezingen']]],
+  ['speaking', 'Lesgeven & spreken', [['showPhoto', 'Hoofdfoto'], ['showCaption', 'Fotobijschrift'], ['showLogos', "Logo's"], ['showBadges', 'Labels (Jaarlijks, 2024…)'], ['showTalkImages', 'Afbeeldingen bij lezingen']]],
   ['education', 'Opleiding', [['showLogos', "Schoollogo's"], ['showText', 'Beschrijvingen'], ['showBullets', 'Opsommingen']]],
   ['about', 'Persoonlijk', [['showPhoto', 'Foto']]],
   ['contact', 'Contact', [['showEmail', 'E-mail'], ['showLinkedIn', 'LinkedIn']]],

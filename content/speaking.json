@@ -1,5 +1,5 @@
 {
-  "eyebrow": "Public speaking",
+  "eyebrow": "Teaching & public speaking",
   "title": "In front of the class",
   "layout": {
     "spacing": "compact",
@@ -8,11 +8,18 @@
     "photoAlign": "top",
     "photoFocus": "center"
   },
-  "intro": "Every year I go back to the classroom to show students how market research works outside the textbook.",
+  "intro": "Every year I go back to the classroom to show students how market research works outside the textbook. In autumn 2026 I taught a full course.",
   "photo": "/img/speaking/photo.webp",
   "photoAlt": "Thomas giving a guest lecture in a university lecture hall, with a colleague beside him",
   "photoCaption": "Guest lecture at the University of Antwerp, 2026",
   "talks": [
+    {
+      "title": "UCLL · Market Research: Set Up",
+      "text": "In late 2026 I took over the second-year course Market Research: Set Up as a guest lecturer, in the English-language International Business Management programme. I taught the classes, graded the assignments and ran the mock exam in Excel.",
+      "badge": "2026",
+      "logo": "/logos/speaking/talks/0/logo.webp",
+      "logoHeight": 32
+    },
     {
       "title": "UCLL · back where I studied",
       "text": "Each year I return to UCLL to show Marketing students what the work looks like after graduation. I lecture on specific methodologies like segmentation analysis, and on the current state and future of market research.",
