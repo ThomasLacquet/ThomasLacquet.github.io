@@ -1,24 +1,14 @@
 {
   "photo": "/img/hero/photo.webp",
-  "roleLine": "Research consultant · Leuven, Belgium",
-  "lead": "A data-driven researcher who turns consumer data into clear, actionable insights. I'm a quantitative researcher, also at home in hybrid quant + qual designs, and I help clients go from business question to decision.",
-  "claim": "I help clients decide with",
-  "claimWords": [
-    "product tests",
-    "concept tests",
-    "U&A studies",
-    "segmentation",
-    "brand health tracking",
-    "NPS research",
-    "key driver analysis"
-  ],
-  "metaLine": [
-    "Nearly 5 years in market research"
-  ],
+  "roleLine": "Data analyst · Leuven, Belgium",
+  "lead": "I find out what people need to decide, then build the model, the tests and the report that answer it.",
+  "claim": "I start from the question, not from the data.",
+  "claimWords": [],
+  "metaLine": [],
   "layout": {
     "spacing": "normal",
     "avatarSize": "m",
-    "background": "charts"
+    "background": "clusters"
   },
   "segments": [
     {
@@ -80,6 +70,24 @@
           "name": "Open Universiteit"
         }
       ]
+    }
+  ],
+  "facts": [
+    {
+      "value": "5 years",
+      "label": "in research and analysis"
+    },
+    {
+      "value": "3 schools",
+      "label": "where I teach or guest lecture"
+    },
+    {
+      "value": "ING",
+      "label": "CX data analyst assignment"
+    },
+    {
+      "value": "MSc",
+      "label": "Management, part-time, ongoing"
     }
   ]
 }

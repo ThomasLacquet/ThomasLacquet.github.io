@@ -17,7 +17,7 @@ export const SECTIONS: [string, string][] = [
 
 // On/off parts per section. Missing in the file = on.
 export const PARTS: [string, string, [string, string][]][] = [
-  ['hero', 'Bovenaan', [['showPhoto', 'Profielfoto'], ['showClaim', 'Grote zin met wisselende woorden'], ['showMeta', 'Grijze regel onder de zin'], ['showLinkedIn', 'LinkedIn-knop']]],
+  ['hero', 'Bovenaan', [['showPhoto', 'Profielfoto'], ['showClaim', 'Grote zin met wisselende woorden'], ['showMeta', 'Grijze regel onder de zin'], ['showFacts', 'Bewijsstrook (feiten op één rij)'], ['showLinkedIn', 'LinkedIn-knop']]],
   ['experience', 'Werkervaring', [['showSteps', 'De 6 projectstappen'], ['showDataScience', 'Kaart data science & innovatie'], ['showSectors', 'Sectoren en studietypes'], ['showLogos', "Bedrijfslogo's"], ['showTimeline', 'Tijdlijnlijn links']]],
   ['skills', 'Skills', [['showTools', 'Analyse & dashboarding'], ['showAi', 'AI & nieuwe methodes'], ['showAlso', 'Ook goed in'], ['showLanguages', 'Talen']]],
   ['speaking', 'Lesgeven & spreken', [['showPhoto', 'Hoofdfoto'], ['showCaption', 'Fotobijschrift'], ['showLogos', "Logo's"], ['showBadges', 'Labels (Jaarlijks, 2024…)'], ['showTalkImages', 'Afbeeldingen bij lezingen']]],

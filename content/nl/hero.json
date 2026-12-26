@@ -1,20 +1,10 @@
 {
   "photo": "/img/hero/photo.webp",
-  "roleLine": "Research consultant · Leuven, België",
-  "lead": "Een datagedreven onderzoeker die consumentendata omzet in heldere inzichten waar je mee verder kunt. Ik ben kwantitatief onderzoeker, ook thuis in hybride designs (kwanti + kwali), en ik help klanten van businessvraag naar beslissing.",
-  "claim": "Ik help klanten beslissen met",
-  "claimWords": [
-    "producttests",
-    "concepttests",
-    "U&A-studies",
-    "segmentatie",
-    "brand health tracking",
-    "NPS-onderzoek",
-    "key driver analyse"
-  ],
-  "metaLine": [
-    "Bijna 5 jaar in marktonderzoek"
-  ],
+  "roleLine": "Data-analist · Leuven",
+  "lead": "Ik zoek uit wat mensen moeten beslissen en bouw dan het model, de tests en het rapport die daarop antwoorden.",
+  "claim": "Ik vertrek vanuit de vraag, niet vanuit de data.",
+  "claimWords": [],
+  "metaLine": [],
   "layout": {
     "spacing": "normal",
     "avatarSize": "m",
@@ -80,6 +70,24 @@
           "name": "Open Universiteit"
         }
       ]
+    }
+  ],
+  "facts": [
+    {
+      "value": "5 jaar",
+      "label": "in onderzoek en analyse"
+    },
+    {
+      "value": "3 scholen",
+      "label": "waar ik lesgeef of gastcolleges geef"
+    },
+    {
+      "value": "ING",
+      "label": "opdracht als CX-data-analist"
+    },
+    {
+      "value": "MSc",
+      "label": "Management, deeltijds, lopend"
     }
   ]
 }

@@ -72,10 +72,11 @@ const clusters = (hero.segments ?? []).slice(0, 4).map((s: any, i: number) => {
       </div>
     </div>
 
+    {isOn(hero.layout?.showClaim) && (hero.claimWords?.length ?? 0) === 0 && hero.claim && <p class="claim-line claim-fixed">{hero.claim}</p>}
     <p class="lead">{hero.lead}</p>
 
-    {(isOn(hero.layout?.showClaim) || (isOn(hero.layout?.showMeta) && hero.metaLine?.length > 0)) && <div class="claim">
-      {isOn(hero.layout?.showClaim) && <p class="claim-line">
+    {((isOn(hero.layout?.showClaim) && (hero.claimWords?.length ?? 0) > 0) || (isOn(hero.layout?.showMeta) && hero.metaLine?.length > 0)) && <div class="claim">
+      {isOn(hero.layout?.showClaim) && (hero.claimWords?.length ?? 0) > 0 && <p class="claim-line">
         {hero.claim}{' '}
         <span class="rot" data-rotate={hero.claimWords.join('|')} data-charts={wordCharts.join('|')} aria-hidden="true">{hero.claimWords[0]}</span><span aria-hidden="true">.</span>
         <span class="sr-only">{hero.claimWords.join(', ')}.</span>
@@ -101,11 +102,12 @@ const clusters = (hero.segments ?? []).slice(0, 4).map((s: any, i: number) => {
         {settings.cv && <a class="btn" href={settings.cv} download>{ui.downloadCv}</a>}
         {isOn(hero.layout?.showLinkedIn) && <a class="btn-icon" href={settings.linkedin} rel="me" aria-label={ui.linkedinProfile} title="LinkedIn"><img src="/icons/linkedin.webp" width="48" height="48" alt=""></a>}
       </div>
-      {hero.tools?.length > 0 && (
-        <ul class="tools" aria-label={ui.tools}>
-          {hero.tools.map((t) => <li>{t}</li>)}
-        </ul>
-      )}
     </div>
+
+    {isOn(hero.layout?.showFacts) && (hero.facts?.length ?? 0) > 0 && (
+      <dl class="hero-facts">
+        {hero.facts.slice(0, 4).map((f: any) => <div><dt>{f.value}</dt><dd>{f.label}</dd></div>)}
+      </dl>
+    )}
   </div>
 </section>

@@ -134,8 +134,12 @@ export default config({
         roleLine: text('Line under your name'),
         lead: longText('Intro sentence'),
         claim: text('Big sentence (start)', 'The rotating words follow this text, e.g. "I help clients decide with"'),
-        claimWords: list('Rotating words', 'Word'),
+        claimWords: list('Rotating words (leave empty for a fixed sentence)', 'Word'),
         metaLine: list('Grey line under the sentence', 'Item'),
+        facts: fields.array(
+          group('Fact', { value: text('Big text', 'Short, e.g. "5 years" or "ING". Only real facts.'), label: text('Small text under it', 'e.g. "in research and analysis"') }, { value: 4, label: 8 }),
+          { label: 'Proof strip (max 4 facts on one row)', description: 'Shown under the buttons. Leave empty to hide.', itemLabel: (p) => `${p.fields.value.value} ${p.fields.label.value}`.trim() || 'Fact' }
+        ),
         photo: image('Profile photo', 'public/img/hero', '/img/hero/', 'A portrait with the background removed (PNG) looks best. Shown as a circle.'),
         segments: fields.array(
           fields.object({
@@ -159,6 +163,7 @@ export default config({
           showPhoto: show('Show profile photo'),
           showClaim: show('Show the big sentence with rotating words'),
           showMeta: show('Show the grey line under the sentence'),
+          showFacts: show('Show the proof strip (facts)'),
           showLinkedIn: show('Show LinkedIn button'),
           background: opt('Background', [['charts', 'Chart changes with the rotating word'], ['clusters', 'Only the clusters'], ['none', 'None']], 'charts', 'Each study type gets its classic chart (JAR, purchase intent, funnel, clusters, tracker, NPS, key drivers). Phones always show only the faint clusters.'),
         }),
