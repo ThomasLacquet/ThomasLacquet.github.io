@@ -16,6 +16,7 @@ const ips = Object.values(os.networkInterfaces()).flat()
   .sort((a: string) => (/^(192\.168|10\.)/.test(a) ? -1 : 1));
 const port = Astro.url.port || '4321';
 const phoneUrl = ips[0] ? `http://${ips[0]}:${port}/` : '';
+const liveQr = await QRCode.toString(LIVE, { type: 'svg', margin: 1, color: { dark: '#16202B', light: '#FFFFFF' } });
 const qr = phoneUrl ? await QRCode.toString(phoneUrl, { type: 'svg', margin: 1, color: { dark: '#16202B', light: '#FFFFFF' } }) : '';
 
 const pending = await pendingChanges();
@@ -78,6 +79,16 @@ const nlSections = order.map((k, i) => [k, `${i + 1}. ${names[k] ?? k}`]);
       </div>
     </section>
 
+    <section class="card" aria-labelledby="tools">
+      <h2 id="tools">Controleren voor je online zet</h2>
+      <p>Zoals bij Wix of Squarespace: bekijk alles op gsm, tablet en computer, laat je site nakijken, of zet een eerdere versie terug.</p>
+      <div class="row">
+        <a class="btn primary" href="/start/preview">Voorbeeld op alle schermen</a>
+        <a class="btn" href="/start/check">Sitecheck</a>
+        <a class="btn" href="/start/history">Geschiedenis</a>
+      </div>
+    </section>
+
     <section class="card" aria-labelledby="feat">
       <h2 id="feat">Functies & nieuwe secties</h2>
       <p>Zet onderdelen aan of uit, voeg kant-en-klare secties toe (aanbevelingen, cases, cijfers…) of noteer ideeën voor Claude.</p>
@@ -103,6 +114,13 @@ const nlSections = order.map((k, i) => [k, `${i + 1}. ${names[k] ?? k}`]);
           <p><code>{phoneUrl}</code></p>
         </>
       ) : <p>Geen wifi-adres gevonden. Zit je pc op het netwerk?</p>}
+    </section>
+
+    <section class="card" aria-labelledby="qrlive">
+      <h2 id="qrlive">QR-code van je site</h2>
+      <p>Voor een presentatie, je e-mailhandtekening of een slide na een gastles. Leidt naar {LIVE.replace('https://', '')}.</p>
+      <div class="qr" id="liveqr" set:html={liveQr} />
+      <a class="btn" download="qr-thomaslacquet.svg" href={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(liveQr)}`}>Download QR (SVG)</a>
     </section>
   </div>
 </main>

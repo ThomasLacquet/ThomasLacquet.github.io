@@ -58,7 +58,7 @@ const jsonLd = {
 <meta property="og:locale" content={ui.ogLocale}>
 <meta property="og:locale:alternate" content={lang === 'nl' ? 'en_BE' : 'nl_BE'}>
 <meta property="og:url" content={url}>
-<meta property="og:image" content={new URL('/og-image.jpg', Astro.site).href}>
+<meta property="og:image" content={new URL((site as any).shareImage || '/og-image.jpg', Astro.site).href}>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="profile:first_name" content="Thomas">

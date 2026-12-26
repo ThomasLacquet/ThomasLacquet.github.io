@@ -24,7 +24,7 @@ const nlRaw: Record<string, any> = Object.fromEntries(
 );
 
 // Keys that are never translated: they always come from the English file.
-const SHARED = new Set(['photo', 'logo', 'logoHeight', 'height', 'image', 'layout', 'color', 'level', 'cv', 'email', 'linkedin', 'accent', 'sections', 'theme', 'discriminant', 'style', 'photoPosition', 'url']);
+const SHARED = new Set(['photo', 'logo', 'logoHeight', 'height', 'image', 'layout', 'color', 'level', 'cv', 'email', 'linkedin', 'accent', 'sections', 'theme', 'discriminant', 'style', 'photoPosition', 'url', 'shareImage']);
 
 // English decides the structure (how many jobs, talks, ...). Dutch fills in the text where it exists.
 function merge(base: any, tr: any): any {

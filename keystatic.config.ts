@@ -120,6 +120,7 @@ export default config({
             itemLabel: (p) => sectionOptions.find((o) => o.value === p.value)?.label ?? p.value,
           }
         ),
+        shareImage: image('Share image', 'public/img/settings', '/img/settings/', 'The picture people see when your link is shared on LinkedIn or WhatsApp. Any photo: it is cropped to 1200 × 630 automatically. Empty = the standard image.'),
         seoTitle: text('Google title', 'Shown as the blue link in Google. Keep it under ~65 characters.'),
         seoDescription: longText('Google description', 'Shown under the link in Google. Keep it under ~160 characters.'),
       },

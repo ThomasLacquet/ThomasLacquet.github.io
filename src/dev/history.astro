@@ -1,0 +1,54 @@
+---
+// History (dev only): published versions, with "put this version back" for texts and photos.
+import { run } from './git';
+import './panel.css';
+export const prerender = false;
+const log = await run('git', ['log', '-25', '--date=format:%d/%m/%Y %H:%M', '--format=%h|%cd|%s', '--', 'content', 'public/img', 'public/logos']);
+const versions = log.code === 0 ? log.out.split('\n').filter(Boolean).map((l) => { const [hash, date, ...m] = l.split('|'); return { hash, date, msg: m.join('|') }; }) : [];
+---
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Geschiedenis · bedieningspaneel</title>
+<style>
+  .hist { list-style: none; margin: 0; padding: 0; display: grid; }
+  .hist li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .hist li:last-child { border-bottom: 0; }
+  .hist small { display: block; color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <div><span class="eyebrow">Bedieningspaneel · geschiedenis</span><h1>Eerdere versies van je teksten en foto's</h1></div>
+    <div class="row"><a class="btn" href="/start">← Terug</a></div>
+  </div>
+  <p class="note">"Zet terug" haalt de teksten, foto's en logo's van die versie terug in je map. Je huidige versie wordt eerst bewaard in de map <code>.backups</code>, dus je verliest niets. Daarna zie je het meteen in Bekijken; online komt het pas als je op "Zet online" klikt. Druk in open editor-tabbladen op F5.</p>
+  <section class="card">
+    {versions.length === 0 ? <p>Nog geen geschiedenis gevonden. Dubbelklik eerst één keer op publiceer.bat.</p> : (
+      <ul class="hist">
+        {versions.map((v, i) => (
+          <li><span><strong>{v.date}</strong>{i === 0 && <span class="meta"> · laatste</span>}<small>{v.msg}</small></span>
+            <button class="btn" type="button" data-hash={v.hash}>Zet terug</button></li>
+        ))}
+      </ul>
+    )}
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script is:inline>
+  var toast = document.getElementById('toast');
+  document.querySelectorAll('[data-hash]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Zeker? Klik nog eens'; setTimeout(function () { b.dataset.armed = ''; b.textContent = 'Zet terug'; }, 4000); return; }
+      b.disabled = true; b.textContent = 'Bezig…';
+      fetch('/start/history/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ hash: b.dataset.hash }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { toast.textContent = d.msg; toast.className = 'toast show' + (d.ok ? '' : ' bad'); b.textContent = d.ok ? 'Teruggezet ✓' : 'Zet terug'; b.disabled = false; })
+        .catch(function () { toast.textContent = 'Geen verbinding met de lokale server.'; toast.className = 'toast show bad'; b.disabled = false; });
+    });
+  });
+</script>
+</body>
+</html>

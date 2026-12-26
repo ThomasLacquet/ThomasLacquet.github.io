@@ -48,6 +48,10 @@ Personal CV website of Thomas Lacquet (research consultant, Haystack Consulting,
 - `src/dev/features.astro` + `features-api.ts` (POST, localhost only) + `features-lib.ts`. Switches for sections (`settings.sections`), site options (sticky bar, language switch, CV), hero background and every `show*` part; templates that append a pre-filled own section (EN + NL, `[PLACEHOLDER]` text) and add its `extraN` slot; a list of placeholders still in the content; and the ideas list saved to `ideas.md` (public repo: nothing private).
 - When you add a `show*` toggle or block type, add it to `PARTS`/`TEMPLATES` in `features-lib.ts` too.
 
+## Check & history pages (dev only)
+- `/start/preview` (iframes at 390/820/1280, EN/NL), `/start/check` (fetches `/` and `/nl/`: Google title/description length, h1, alt, image heights, missing images, dead anchors, share-card preview, placeholders), `/start/history` + `history-api.ts` (git log of content/img/logos; restore copies current files to `.backups/<stamp>/` first, then `git checkout <hash> -- content public/img public/logos`; localhost only). The panel also shows a downloadable QR code of the live site.
+- `settings.shareImage` (editor: Share image) overrides `/og-image.jpg`; `shrink-images.mjs` crops `public/img/settings/shareImage.*` to 1200 × 630.
+
 ## Publishing
 - Live at https://thomaslacquet.github.io (GitHub Pages, repo `ThomasLacquet/thomaslacquet.github.io`, public). Every push to `main` builds and deploys via `.github/workflows/deploy.yml`.
 - The owner edits on his PC (`C:\Hackerman\thomas-lacquet-site\site`) and publishes himself with `publiceer.bat` or the panel button. **His folder is the source of truth**: both do `fetch` + `reset --soft origin/main` + commit + push (no rebase, so no conflicts). Therefore every change Claude pushes must ALSO be written to his folder, or his next publish reverts it. He can also ask Claude: then stage his current files, and in the repo clone always `git pull --rebase` before pushing, because he may have pushed. Never commit `Private/`, PDFs or anything with his phone number or home address.
@@ -58,6 +62,6 @@ Personal CV website of Thomas Lacquet (research consultant, Haystack Consulting,
 - Accessibility: real links and buttons, alt text, contrast ≥ 4.5:1, works at 390 px wide, respects `prefers-reduced-motion`.
 - Copy is English. Write like a person: concrete claims, varied sentence length, no clichés, no invented numbers. Missing facts stay as `[PLACEHOLDER]` in capitals.
 - CV download: `src/pages/cv.astro` + `src/styles/cv.css` (A4, max 2 pages, English only, styled after his original CV) is printed to `dist/Thomas-Lacquet-CV.pdf` by `scripts/make-cv.mjs` (Playwright) in the deploy workflow. `settings.cv` = that path shows the buttons; empty hides them. Never a phone number or home address on the site or the CV (owner's choice): only email, LinkedIn, website, city, licence. Keep it at 2 pages: check `pdfinfo` after content changes.
-- Facts must match his CV. Name clients (ING) only with Haystack's permission.
+- Facts must match his own CV. ING may be named (owner confirmed). Name no other clients and add no projects that are not on his CV.
 - When facts change, also update `public/llms.txt` and the JSON-LD in `Base.astro`.
 - Check before finishing: `npm run build` passes, and `grep -rn "\[" content` lists the placeholders still left.

@@ -1,0 +1,99 @@
+---
+// Site check (dev only): what Google and LinkedIn see, and small things that are easy to miss.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { placeholders } from './features-lib';
+import './panel.css';
+export const prerender = false;
+
+type Item = { ok: boolean | 'warn'; label: string; detail?: string };
+const attr = (tag: string, name: string) => tag.match(new RegExp(`\\s${name}="([^"]*)"`, 'i'))?.[1];
+const meta = (html: string, key: string) => {
+  const tag = html.match(new RegExp(`<meta[^>]+(?:name|property)="${key}"[^>]*>`, 'i'))?.[0] ?? '';
+  return (attr(tag, 'content') ?? '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+};
+const pub = (p: string) => existsSync(join(process.cwd(), 'public', decodeURI(p.split('?')[0])));
+
+async function check(path: string) {
+  const html = await (await fetch(new URL(path, Astro.url))).text();
+  const items: Item[] = [];
+  const title = (html.match(/<title>([^<]*)<\/title>/i)?.[1] ?? '').replace(/&amp;/g, '&');
+  const desc = meta(html, 'description');
+  items.push({ ok: title.length > 0 && title.length <= 65 ? true : 'warn', label: `Google-titel: ${title.length} tekens`, detail: title.length > 65 ? 'Langer dan ±65 tekens: Google knipt het af.' : title });
+  items.push({ ok: desc.length >= 70 && desc.length <= 160 ? true : 'warn', label: `Google-beschrijving: ${desc.length} tekens`, detail: desc.length > 160 ? 'Langer dan ±160 tekens: Google knipt het af.' : desc.length < 70 ? 'Wat kort: 70–160 tekens werkt het best.' : desc });
+  const h1 = (html.match(/<h1[\s>]/gi) ?? []).length;
+  items.push({ ok: h1 === 1, label: `Hoofdtitel (h1): ${h1}×`, detail: h1 === 1 ? undefined : 'Er hoort precies één hoofdtitel op de pagina.' });
+  const imgs = html.match(/<img\b[^>]*>/gi) ?? [];
+  const noAlt = imgs.filter((t) => attr(t, 'alt') === undefined).map((t) => attr(t, 'src'));
+  items.push({ ok: noAlt.length === 0, label: noAlt.length ? `${noAlt.length} afbeelding(en) zonder beschrijving` : 'Alle afbeeldingen hebben een beschrijving (alt)', detail: noAlt.join(', ') || undefined });
+  const noSize = imgs.filter((t) => !attr(t, 'height')).map((t) => attr(t, 'src'));
+  items.push({ ok: noSize.length === 0 ? true : 'warn', label: noSize.length ? `${noSize.length} afbeelding(en) zonder vaste hoogte` : 'Alle afbeeldingen hebben een vaste maat (geen verspringende pagina)', detail: noSize.join(', ') || undefined });
+  const missing = imgs.map((t) => attr(t, 'src') ?? '').filter((s) => s.startsWith('/') && !s.startsWith('/_') && !s.startsWith('/@') && !pub(s));
+  items.push({ ok: missing.length === 0, label: missing.length ? `${missing.length} afbeelding(en) niet gevonden` : 'Alle afbeeldingen bestaan', detail: missing.join(', ') || undefined });
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  const deadAnchors = [...new Set([...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]).filter((a) => !ids.has(a)))];
+  items.push({ ok: deadAnchors.length === 0, label: deadAnchors.length ? `${deadAnchors.length} menulink(s) naar een sectie die niet bestaat` : 'Alle menulinks werken', detail: deadAnchors.map((a) => '#' + a).join(', ') || undefined });
+  const ext = [...new Set([...html.matchAll(/href="(https?:\/\/[^"]+)"/g)].map((m) => m[1]))].filter((u) => !u.includes('thomaslacquet.github.io'));
+  const ogImg = meta(html, 'og:image');
+  return { path, items, ext, share: { title: meta(html, 'og:title') || title, desc: meta(html, 'og:description') || desc, img: ogImg ? new URL(ogImg).pathname : '' } };
+}
+
+const pages = await Promise.all(['/', '/nl/'].map(check));
+const todo = placeholders();
+const score = pages.flatMap((p) => p.items).filter((i) => i.ok !== true).length + (todo.length ? 1 : 0);
+---
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Sitecheck · bedieningspaneel</title>
+<style>
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .checks li { display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: start; }
+  .checks .i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 14px; }
+  .i.ok { background: var(--ok); } .i.warn { background: #B07A00; } .i.bad { background: var(--bad); }
+  .checks small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+  .share { max-width: 520px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+  .share img { display: block; width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; height: auto; background: var(--sand); }
+  .share div { padding: 12px 14px; display: grid; gap: 4px; }
+  .share b { font-size: 1rem; } .share span { color: var(--muted); font-size: .85rem; }
+  .google { max-width: 600px; display: grid; gap: 2px; }
+  .google .u { color: #1a5e20; font-size: .85rem; } .google .t { color: #1a0dab; font-size: 1.2rem; } .google .d { color: #4d5156; font-size: .9rem; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <div><span class="eyebrow">Bedieningspaneel · sitecheck</span><h1>{score === 0 ? 'Alles in orde' : `${score} ${score === 1 ? 'punt' : 'punten'} om na te kijken`}</h1></div>
+    <div class="row"><a class="btn" href="/start">← Terug</a><a class="btn" href="/start/check">Opnieuw checken</a></div>
+  </div>
+
+  {todo.length > 0 && (
+    <section class="card"><h2>Nog in te vullen</h2>
+      <ul class="checks">{todo.map((t) => <li><span class="i bad">!</span><span>{t}</span></li>)}</ul>
+    </section>
+  )}
+
+  {pages.map((p) => (
+    <section class="card">
+      <h2>{p.path === '/' ? 'Engelse pagina' : 'Nederlandse pagina'}</h2>
+      <div class="grid">
+        <div>
+          <p class="eyebrow" style="margin-bottom:10px">Zo zie je het in Google</p>
+          <div class="google"><span class="u">thomaslacquet.github.io{p.path === '/' ? '' : ' › nl'}</span><span class="t">{p.items[0].detail && p.items[0].ok === true ? p.items[0].detail : p.share.title}</span><span class="d">{p.share.desc.slice(0, 160)}{p.share.desc.length > 160 ? '…' : ''}</span></div>
+        </div>
+        <div>
+          <p class="eyebrow" style="margin-bottom:10px">Zo zie je het als je de link deelt (LinkedIn, WhatsApp)</p>
+          <div class="share">{p.share.img && <img src={p.share.img} alt="Deelafbeelding" width="1200" height="630">}<div><b>{p.share.title}</b><span>{p.share.desc.slice(0, 110)}{p.share.desc.length > 110 ? '…' : ''}</span><span>thomaslacquet.github.io</span></div></div>
+        </div>
+      </div>
+      <ul class="checks">
+        {p.items.map((i) => <li><span class:list={['i', i.ok === true ? 'ok' : i.ok === 'warn' ? 'warn' : 'bad']}>{i.ok === true ? '✓' : '!'}</span><span>{i.label}{i.detail && i.ok !== true && <small>{i.detail}</small>}</span></li>)}
+      </ul>
+      {p.ext.length > 0 && <details><summary>Links naar buiten ({p.ext.length}): klik om ze zelf te testen</summary><ul class="files" style="color:var(--muted)">{p.ext.map((u) => <li><a href={u} target="_blank" rel="noopener">{u}</a></li>)}</ul></details>}
+    </section>
+  ))}
+  <p>Titel, beschrijving en deelafbeelding pas je aan in de editor bij Instellingen (Google title, Google description, Share image).</p>
+</main>
+</body>
+</html>

@@ -44,4 +44,19 @@ for (const [root, maxW] of ROOTS) {
     }
   }
 }
+// Share image: always exactly 1200 × 630 (what LinkedIn and WhatsApp show).
+for await (const file of walk('public/img/settings')) {
+  if (!/shareImage\./.test(file)) continue;
+  try {
+    const input = await readFile(file);
+    const m = await sharp(input).metadata();
+    if (m.width === 1200 && m.height === 630) continue;
+    const ext = extname(file).toLowerCase();
+    let img = sharp(input).rotate().resize(1200, 630, { fit: 'cover', position: 'attention' });
+    img = ext === '.png' ? img.png() : ext === '.webp' ? img.webp({ quality: 85 }) : img.jpeg({ quality: 85, mozjpeg: true });
+    await writeFile(file, await img.toBuffer());
+    changed++;
+    console.log(`  share image cropped to 1200 × 630: ${file}`);
+  } catch (err) { console.log(`  skipped ${file}: ${err.message}`); }
+}
 if (changed) console.log(`Images: ${changed} file(s) made smaller.`);
